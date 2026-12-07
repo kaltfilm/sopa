@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SOPA</title>
+<meta name="description" content="A farmer's favourite stick. Tap its tools, hold the tip. A playable piece of SOPA, a short film in development by Okan Erünsal.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SOPA · a playable stick">
+<meta property="og:description" content="Tap its tools. Hold the tip. A playable piece of SOPA, a short film in development by Okan Erünsal.">
+<meta property="og:url" content="https://kaltfilm.github.io/sopa/">
+<meta property="og:image" content="https://kaltfilm.github.io/sopa/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kaltfilm.github.io/sopa/og.jpg">
 <style>
 :root{--navy:#1f2a6b;--orange:#e8552d;--paper:#e9dcc0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--paper)}
@@ -26,6 +35,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #again.on{opacity:1;pointer-events:auto}
 #sound{right:28px;bottom:24px;font-size:11px;letter-spacing:.16em;opacity:.4;pointer-events:auto;cursor:pointer;padding:6px}
 #sound:hover{opacity:.8}
+#lang{right:112px;bottom:24px;font-size:11px;letter-spacing:.16em;opacity:.4;pointer-events:auto;cursor:pointer;padding:6px}
+#lang:hover{opacity:.8}
 #myth{right:40px;top:50%;width:260px;transform:translate(14px,-50%);opacity:0;transition:opacity .6s,transform .6s;border-top:1.5px solid var(--navy);padding-top:14px}
 #myth.on{opacity:1;transform:translate(0,-50%)}
 #myth .k{font-size:10px;letter-spacing:.32em;color:var(--orange);margin-bottom:12px}
@@ -36,14 +47,14 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #ctl button{width:40px;height:40px;border:1.5px solid var(--navy);border-radius:50%;background:rgba(233,220,192,.6);color:var(--navy);font-family:inherit;font-size:19px;line-height:1;cursor:pointer;opacity:.6;transition:opacity .2s;padding:0}
 #ctl button:hover{opacity:1}
 #help{left:0;right:0;top:27px;text-align:center;font-size:11px;letter-spacing:.16em;opacity:.6;transition:opacity 1.4s}
-@media (max-width:760px){#help{top:auto;bottom:16vh;font-size:10px;letter-spacing:.1em}}
+@media (max-width:760px){#help{top:64px;bottom:auto;font-size:10px;letter-spacing:.1em}}
 .arr{top:50%;width:46px;height:46px;margin-top:-23px;border:1.5px solid var(--navy);border-radius:50%;background:rgba(233,220,192,.6);color:var(--navy);font-family:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.5;transition:opacity .25s;pointer-events:auto;padding:0}
 .arr:hover{opacity:1}
 #arrL{left:calc(50% - min(250px, 40vw) - 23px)}
 #arrR{left:calc(50% + min(250px, 40vw) - 23px)}
 .arr.off{opacity:0 !important;pointer-events:none}
 #count{top:28px;right:32px;font-size:11px;letter-spacing:.2em;opacity:0;transition:opacity .6s}
-@media (max-width:760px){#myth{left:24px;right:24px;width:auto;top:62px;transform:translateY(-8px)}#myth.on{transform:none}#myth .x{font-size:13px}}
+@media (max-width:760px){#myth{left:14px;right:72px;width:auto;top:auto;bottom:22px;transform:translateY(8px);background:rgba(233,220,192,.92);padding:12px 14px 14px;border-top:1.5px solid var(--navy)}#myth.on{transform:none}#myth .t{font-size:18px}#myth .x{font-size:13px;line-height:1.45}#myth .w{margin-bottom:8px}#help{left:16px;right:16px;white-space:normal;line-height:1.6}}
 </style>
 </head>
 <body>
@@ -54,6 +65,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 <div id="label" class="ui"></div>
 <div id="end" class="ui"><div id="endline"></div><div id="again">baştan</div></div>
 <div id="sound" class="ui">ses açık</div>
+<div id="lang" class="ui">EN</div>
 <div id="myth" class="ui"><div class="k">GÖZ KIRPTIĞI</div><div class="t"></div><div class="w"></div><div class="x"></div></div>
 <div id="count" class="ui"></div>
 <button id="arrL" class="ui arr" title="sola çevir (← tuşu)">←</button><button id="arrR" class="ui arr" title="sağa çevir (→ tuşu)">→</button>
@@ -67,6 +79,31 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 const T = THREE;
 if(T.ColorManagement) T.ColorManagement.enabled = false;
 const Q = new URLSearchParams(location.search);
+
+// ---------------------------------------------------------------- language (Turkish or English)
+let LANG = (Q.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en')) === 'tr' ? 'tr' : 'en';
+const TXT = {
+  tr: { hint:'yere bas', again:'baştan', soundOn:'ses açık', soundOff:'ses kapalı', help:'sürükle: çevir  ·  ← → : çevir  ·  iki parmak, tekerlek ya da + : yaklaş  ·  parçalara dokun', helpM:'sürükle: çevir  ·  iki parmak: yaklaş  ·  parçalara dokun',
+        tik:'Tık.', hold:'Bırakma.', released:'Bıraktın.', end:'Kimse bırakmaz.', day:'gün ', wink:'göz kırpma ', cardK:'GÖZ KIRPTIĞI', press:'bas', locale:'tr-TR', other:'EN',
+        names:{hook:'kanca', bell:'çan', stone:'taş', hatch:'kapak', snake:'yılan', wings:'kanat', fork:'çatal', bud:'tomurcuk', tip:''},
+        tl:'sola çevir (← tuşu)', tr:'sağa çevir (→ tuşu)', zin:'yaklaş', zout:'uzaklaş', zreset:'baştaki görünüm' },
+  en: { hint:'press down', again:'again', soundOn:'sound on', soundOff:'sound off', help:'drag: turn  ·  ← → : turn  ·  two fingers, wheel or + : zoom  ·  tap the parts', helpM:'drag: turn  ·  pinch: zoom  ·  tap the parts',
+        tik:'Click.', hold:"Don't let go.", released:'You let go.', end:'Nobody lets go.', day:'day ', wink:'winks ', cardK:'A WINK AT', press:'press', locale:'en-GB', other:'TR',
+        names:{hook:'hook', bell:'bells', stone:'stone', hatch:'hatch', snake:'snake', wings:'wings', fork:'fork', bud:'bud', tip:''},
+        tl:'turn left (← key)', tr:'turn right (→ key)', zin:'zoom in', zout:'zoom out', zreset:'reset view' }
+};
+const MYTHS_EN = {
+  hook:  {t:'The crook of Osiris', w:'Ancient Egypt', x:'Pharaohs held a shepherd\'s crook, the heka. The tool that gathers the flock became the sceptre of kings.'},
+  bell:  {t:'Khakkhara', w:'Buddhist monk\'s staff', x:'Its rings jingle as you walk, so insects on the path hear you coming and are not stepped on.'},
+  stone: {t:'Shabchiragh', w:'Tales of the East', x:'A legendary stone that glows on its own at night and lights its owner\'s way in the dark.'},
+  hatch: {t:'The Antikythera mechanism', w:'Greek · 2nd century BC', x:'Bronze gears pulled from a shipwreck in 1901. It computed the sky. For decades nobody understood what it was.'},
+  snake: {t:'The rod of Asclepius', w:'Greek', x:'The staff of the god of medicine, with a single snake around it. It still rides on ambulances today.'},
+  wings: {t:'The caduceus of Hermes', w:'Greek', x:'The winged staff of the messenger god. He also led the souls of the dead down to the underworld.'},
+  fork:  {t:'The staff of Moses', w:'Torah · Quran', x:'He struck the rock with his staff and water burst out. The farmer\'s stick finds water too.'},
+  bud:   {t:'Aaron\'s rod', w:'Torah · Numbers 17', x:'A dry stick sprouted overnight, blossomed and bore almonds.'},
+  tip:   {t:'The sword in the stone', w:'Legend of King Arthur', x:'Everyone tried to pull it out. Nobody thought of simply walking away.'}
+};
+const L = k => TXT[LANG][k];
 const SPEED = Math.max(0.1, parseFloat(Q.get('hiz')) || 1);
 
 // ---------------------------------------------------------------- renderer
@@ -627,7 +664,7 @@ function windStart(){
 function windStop(){ if(!wind) return; try{ wind.g.gain.cancelScheduledValues(0); wind.g.gain.value = 0; wind.s.stop(); }catch(e){} wind = null; }
 const soundEl = document.getElementById('sound');
 function setSound(on){
-  soundOn = on; soundEl.textContent = on ? 'ses açık' : 'ses kapalı';
+  soundOn = on; soundEl.textContent = on ? L('soundOn') : L('soundOff');
   if(master) master.gain.setTargetAtTime(on ? 0.9 : 0, AC.currentTime, 0.03);
 }
 soundEl.addEventListener('pointerdown', e=>{ e.stopPropagation(); initAudio(); setSound(!soundOn); });
@@ -645,7 +682,7 @@ function say(t, instant){
   if(!t) return;
   setTimeout(()=>{ if(msgText === t){ elMsg.textContent = t; elMsg.style.opacity = 1; } }, had ? 900 : 0);
 }
-const NAMES = {hook:'kanca', bell:'çan', stone:'taş', hatch:'kapak', snake:'yılan', wings:'kanat', fork:'çatal', bud:'tomurcuk', tip:''};
+let NAMES = L('names');
 
 // what each part winks at
 const MYTHS = {
@@ -664,7 +701,7 @@ const seenMyths = new Set();
 const elMyth = $('myth'), elCount = $('count');
 let mythT = -1;
 function showMyth(name){
-  const m = MYTHS[name]; if(!m) return;
+  const m = (LANG === 'en' ? MYTHS_EN : MYTHS)[name]; if(!m) return;
   seenMyths.add(name);
   const swap = elMyth.classList.contains('on');
   elMyth.classList.remove('on');
@@ -674,7 +711,7 @@ function showMyth(name){
     elMyth.querySelector('.x').textContent = m.x;
     elMyth.classList.add('on');
   }, swap ? 380 : 0);
-  elCount.textContent = 'göz kırpma ' + seenMyths.size + ' / ' + MYTH_TOTAL;
+  elCount.textContent = L('wink') + seenMyths.size + ' / ' + MYTH_TOTAL;
   elCount.style.opacity = 0.55;
   mythT = 0;
 }
@@ -783,7 +820,7 @@ addEventListener('pointermove', e=>{
   }
   if(!pd && state === 'play' && e.target === canvas){
     const hit = pick(e.clientX, e.clientY); hoverHit = (e.pointerType === 'touch') ? null : hit;
-    const label = hit ? (hit === 'tip' ? (elHint.classList.contains('on') ? 'bas' : '') : NAMES[hit]) : '';
+    const label = hit ? (hit === 'tip' ? (elHint.classList.contains('on') ? L('press') : '') : NAMES[hit]) : '';
     canvas.style.cursor = hit ? 'pointer' : 'grab';
     if(label && e.pointerType !== 'touch'){ elLabel.textContent = label; elLabel.style.left = e.clientX+'px'; elLabel.style.top = e.clientY+'px'; elLabel.style.opacity = 0.75; }
     else elLabel.style.opacity = 0;
@@ -890,7 +927,7 @@ function tik(){
   state = 'hold'; holdT = 0; staffY = -0.16; mine.visible = true;
   SND.tik(); windStart();
   elHint.classList.remove('on'); elTitle.style.opacity = 0.0;
-  say('Tık.', true);
+  say(L('tik'), true);
   showMyth('tip');
 }
 function release(){
@@ -900,7 +937,7 @@ function release(){
   say(''); elMsg.style.transition = 'none'; elMsg.style.opacity = 0; elMsg.textContent = '';
   elDays.style.transition = 'none'; elDays.style.opacity = 0;
   elTitle.style.opacity = 0; elLabel.style.opacity = 0;
-  elEnd.className = 'ui on'; elEndLine.textContent = 'Bıraktın.'; elEndLine.className = 'on';
+  elEnd.className = 'ui on'; elEndLine.textContent = L('released'); elEndLine.className = 'on';
   canvas.style.cursor = 'default';
 }
 function restart(){
@@ -1078,11 +1115,11 @@ function frame(nowMs){
   camera.position.copy(camA); look.copy(lookA);
   if(state === 'hold' || state === 'locked'){
     holdT += dt*SPEED;
-    if(holdT > 1.4 && holdT < 9) say('Bırakma.');
+    if(holdT > 1.4 && holdT < 9) say(L('hold'));
     if(holdT >= 9 && msgText) say('');
     const s = holdT < 60 ? holdT/60 : 1 + (holdT-60)/20;
     applySeason(s);
-    if(holdT > 2.6){ elDays.style.opacity = 0.8; elDays.textContent = 'gün ' + (Math.floor(s*365)+1).toLocaleString('tr-TR'); }
+    if(holdT > 2.6){ elDays.style.opacity = 0.8; elDays.textContent = L('day') + (Math.floor(s*365)+1).toLocaleString(L('locale')); }
     if(holdT >= 60 && state === 'hold'){ state = 'locked'; field.visible = true; }
     if(state === 'locked'){
       const r = ease.io(seg(holdT, 60, 74));
@@ -1091,7 +1128,7 @@ function frame(nowMs){
       M.fieldWood.uniforms.uFade.value = f; M.bone.uniforms.uFade.value = f;
       groundMat.uniforms.uRadius.value = 7 + 50*ease.io(seg(holdT, 60, 72));
       M.line.uniforms.uFade.value = 1 - seg(holdT, 60, 63);
-      if(holdT > 75 && !elEnd.classList.contains('on')){ elEnd.className = 'ui on low'; elEndLine.textContent = 'Kimse bırakmaz.'; requestAnimationFrame(()=>elEndLine.className = 'on'); }
+      if(holdT > 75 && !elEnd.classList.contains('on')){ elEnd.className = 'ui on low'; elEndLine.textContent = L('end'); requestAnimationFrame(()=>elEndLine.className = 'on'); }
       if(holdT > 79) elAgain.className = 'on';
     }
   }
@@ -1111,6 +1148,17 @@ if(Q.get('yakin')){ const [z,f] = Q.get('yakin').split('@').map(parseFloat); zoo
 if(Q.get('sure')) playT = parseFloat(Q.get('sure')) || 0;
 if(Q.get('aci') !== null) rotY = parseFloat(Q.get('aci')) || 0;
 if(Q.get('goster')) Q.get('goster').split(',').forEach((g,i)=> setTimeout(()=>{ const [n,at] = g.split('@'); if(n === 'tik'){ startPress(); return; } trigger(n); if(at) mech[n] = parseFloat(at); }, 250 + i*120));
+function applyLang(){
+  document.documentElement.lang = LANG;
+  $('hint').textContent = L('hint'); $('again').textContent = L('again'); setSound(soundOn);
+  $('help').textContent = innerWidth < 600 ? L('helpM') : L('help'); $('lang').textContent = L('other');
+  document.querySelector('#myth .k').textContent = L('cardK');
+  $('arrL').title = L('tl'); $('arrR').title = L('tr'); $('zin').title = L('zin'); $('zout').title = L('zout'); $('zreset').title = L('zreset');
+  NAMES = L('names');
+  if(seenMyths.size) elCount.textContent = L('wink') + seenMyths.size + ' / ' + MYTH_TOTAL;
+}
+$('lang').addEventListener('pointerdown', e=>{ e.stopPropagation(); e.preventDefault(); LANG = LANG === 'tr' ? 'en' : 'tr'; hideMyth(); applyLang(); });
+applyLang();
 window.__sopa = { camera, proxies, ray, pick, trigger, startPress, release, restart, get state(){ return state; }, set holdT(v){ holdT = v; }, get holdT(){ return holdT; } };
 })();
 </script>
